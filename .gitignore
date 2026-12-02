@@ -1,0 +1,17 @@
+# SQLite data
+*.db
+
+# CSV datasets
+*.csv
+
+# Dataset ZIP archives
+*.zip
+
+# Generated graphics
+*.jpg
+*.png
+
+# Text drafts.
+# Ignore .txt but not .md -- markdown is for the project docs
+*.txt
+
