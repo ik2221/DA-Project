@@ -41,15 +41,21 @@ for df in (train, test):
 assert train[["year", "month"]].notna().all().all(), "unparseable dates in train"
 assert test[["year",  "month"]].notna().all().all(),  "unparseable dates in test"
 
-# --- 4. postcode -> frequency encoding (fit on TRAIN only) ---
-freq = train["postcode"].value_counts()
-train["postcode_freq"] = train["postcode"].map(freq).fillna(0).astype("int32")
-test["postcode_freq"]  = test["postcode"].map(freq).fillna(0).astype("int32")
+# --- 4. geography: frequency-encode district (fit on TRAIN only) ---
+# Full postcodes are too sparse (median freq = 1); district is coarse enough to repeat.
+dist_freq = train["district"].value_counts()
+train["district_freq"] = train["district"].map(dist_freq).fillna(0).astype("int32")
+test["district_freq"]  = test["district"].map(dist_freq).fillna(0).astype("int32")
+
+# report unseen-district rate on test (should be tiny, not 75%)
+unseen = (test["district_freq"] == 0).mean()
+print(f"Unseen districts in test: {unseen:.3%}")
+assert unseen < 0.05, "too many unseen districts — investigate cardinality"
 
 # --- 5. assemble feature matrix (identical columns, identical order) ---
 FEATURES = (
     [f"ptype_{pt}" for pt in PTYPES]
-    + ["new_build_i", "freehold_i", "year", "month", "postcode_freq"]
+    + ["new_build_i", "freehold_i", "year", "month", "district_freq"]
 )
 
 X_train = train[FEATURES].copy()
@@ -75,10 +81,12 @@ print("Features:", FEATURES)
 print(f"\nX_train: {X_train.shape}   X_test: {X_test.shape}")
 print("\nDtypes:")
 print(X_train.dtypes)
-print("\npostcode_freq summary (train):")
-print(X_train["postcode_freq"].describe())
-print("\npostcode_freq zero-rate (test) — unseen postcodes:",
-      f"{(X_test['postcode_freq'] == 0).mean():.3%}")
+print("\n")
+print("district_freq summary (train):")
+print(X_train["district_freq"].describe())
+print("\n")
+print("district_freq zero-rate (test) — unseen districts:",
+      f"{(X_test['district_freq'] == 0).mean():.3%}")
 print("\ny_train counts:\n", y_train.value_counts().sort_index())
 print("\ny_test  counts:\n", y_test.value_counts().sort_index())
 print("\nWrote:", X_TRAIN_OUT, X_TEST_OUT, Y_TRAIN_OUT, Y_TEST_OUT)
