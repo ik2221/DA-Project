@@ -10,7 +10,10 @@ OUT_TEST  = "test_labeled.csv"
 # --- load & minimal cleaning (keep this boring) ---
 df = pd.read_csv(CSV_PATH)
 df = df.dropna(subset=["price", "property_type"])
-df = df[df["price"] > 0].copy()
+
+# Price Head/Tail Filter: drop listings with
+# extreme price values as non-market sales
+df = df[(df["price"] >= 1_000) & (df["price"] <= 50_000_000)].copy()
 
 # --- split FIRST (before any threshold is computed) ---
 train_df, test_df = train_test_split(
