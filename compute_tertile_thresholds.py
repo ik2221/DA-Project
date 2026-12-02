@@ -11,9 +11,13 @@ OUT_TEST  = "test_labeled.csv"
 df = pd.read_csv(CSV_PATH)
 df = df.dropna(subset=["price", "property_type"])
 
+# Residential plausibility: keep all types, but exclude the commercial tail
+# (Other-type transactions above 5M are distribution parks / retail centres)
+df = df[~((df["property_type"] == "O") & (df["price"] > 5_000_000))]
+
 # Price Head/Tail Filter: drop listings with
 # extreme price values as non-market sales
-df = df[(df["price"] >= 1_000) & (df["price"] <= 50_000_000)].copy()
+df = df[(df["price"] >= 1_000) & (df["price"] <= 20_000_000)].copy()
 
 # --- split FIRST (before any threshold is computed) ---
 train_df, test_df = train_test_split(
