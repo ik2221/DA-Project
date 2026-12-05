@@ -74,9 +74,9 @@ results = []
 # 1. Build the DT model
 dt_model = DecisionTreeClassifier(
     maxDepth=15,
-    minInstancesPerNode=10,
-    maxBins=16,
-    maxMemoryInMB=64,
+    minInstancesPerNode=5,
+    maxBins=32,
+    maxMemoryInMB=128,
     seed=42,
 )
 
@@ -84,9 +84,9 @@ dt_model = DecisionTreeClassifier(
 rf_model = RandomForestClassifier(
     numTrees=100,
     maxDepth=15,
-    minInstancesPerNode=10,
-    maxBins=16,
-    maxMemoryInMB=64,
+    minInstancesPerNode=5,
+    maxBins=32,
+    maxMemoryInMB=128,
     featureSubsetStrategy="all",
     seed=42,
 )
