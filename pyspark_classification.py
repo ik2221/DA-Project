@@ -1,3 +1,5 @@
+#! /usr/bin/env python3
+
 import time, pandas as pd
 from pyspark.sql import SparkSession
 from pyspark.ml.feature import VectorAssembler, StringIndexer
@@ -45,6 +47,12 @@ test_sdf  = spark.createDataFrame(test_pd)
 idx = StringIndexer(inputCol=LABEL, outputCol="label").fit(train_sdf)
 train_sdf = idx.transform(train_sdf)
 test_sdf  = idx.transform(test_sdf)
+
+# ---- print idx labels ----
+print("---- IDX Labels ----")
+for i, label_name in enumerate(idx.labels):
+    print(f"Label {i} is: {label_name}")
+# --------------------------
 
 assembler = VectorAssembler(inputCols=FEATURES, outputCol="features")
 train_sdf = assembler.transform(train_sdf).select("features", "label")
