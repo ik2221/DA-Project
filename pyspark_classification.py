@@ -79,8 +79,8 @@ def run(name, model):
 
 results = []
 
-# 1. Build the DT model
-dt_model = DecisionTreeClassifier(
+# 1. Build the DT-32 model
+dt32_model = DecisionTreeClassifier(
     maxDepth=15,
     minInstancesPerNode=5,
     maxBins=32,
@@ -88,8 +88,8 @@ dt_model = DecisionTreeClassifier(
     seed=42,
 )
 
-# 2. Build the RF model
-rf_model = RandomForestClassifier(
+# 2. Build the RF-100 model
+rf100_model = RandomForestClassifier(
     numTrees=100,
     maxDepth=15,
     minInstancesPerNode=5,
@@ -99,19 +99,27 @@ rf_model = RandomForestClassifier(
     seed=42,
 )
 
-# Run Decision Tree
-# results.append(run("DT (Spark)",
-#     DecisionTreeClassifier(maxDepth=30, minInstancesPerNode=5, seed=42)))
+# 3. Build the DT-128 model
+dt128_model = DecisionTreeClassifier(
+    maxDepth=15,
+    minInstancesPerNode=5,
+    maxBins=128,
+    maxMemoryInMB=256,
+    seed=42,
+)
 
-# Run both models
-results.append(run("DT (PySpark)", dt_model))
-results.append(run("RF-100 (Spark)", rf_model))
+# ---- Run all models ----
+results.append(run("DT-32", dt32_model))
+results.append(run("RF-100", rf100_model))
+results.append(run("DT-128", dt128_model))
 
-# # Run Random Forest
-# results.append(run("RF-100 (Spark)",
-#     RandomForestClassifier(numTrees=100, maxDepth=30, minInstancesPerNode=5,
-#                            featureSubsetStrategy="all", seed=42)))
+# --- Print Spark RF params ---
+print("\n")
+print("RF Bootstrap Flag:   ", rf100_model.getBootstrap())
+print("RF Subsampling Rate: ", rf100_model.getSubsamplingRate())
+print("\n")
 
+# --- Print the summary ---
 print("\n--- Spark summary ---")
 print(pd.DataFrame(results).set_index("name").round(4))
 print(f"\n(Session startup, excluded from train times: {t_startup:.2f}s)")
