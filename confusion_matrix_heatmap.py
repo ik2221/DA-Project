@@ -166,6 +166,5 @@ fig.suptitle("Confusion matrices (row-normalised; counts in parentheses)",
              fontsize=12, fontweight="bold", y=1.02)
 
 fig.savefig("fig_confusion_matrices.png", dpi=300, bbox_inches="tight")
-fig.savefig("fig_confusion_matrices.pdf", bbox_inches="tight")
 print("Wrote fig_confusion_matrices.png and fig_confusion_matrices.pdf")
 
